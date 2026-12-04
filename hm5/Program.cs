@@ -1,50 +1,82 @@
 ﻿using System;
-using System.IO; 
 
-namespace hm5
+namespace MatrixMultiplication
 {
     class Program
     {
         static void Main(string[] args)
         {
-            if (args.Length == 0)
-            {
-                Console.WriteLine("Ошибка: Вы не передали имя файла!");
-                Console.WriteLine("Запускайте программу так: dotnet run имя_файла.txt");
-                return; 
-            }
-            string fileName = args[0];
-            if (!File.Exists(fileName))
-            {
-                Console.WriteLine($"Ошибка: Файл '{fileName}' не найден.");
-                return;
-            }
-            string fileContent = File.ReadAllText(fileName);
-            char[] charArray = fileContent.ToCharArray();
-            CountLetters(charArray);
+            int[,] matrixA = {
+                { 1, 2, 3 },
+                { 4, 5, 6 }
+            };
+            int[,] matrixB = {
+                { 7, 8 },
+                { 9, 10 },
+                { 11, 12 }
+            };
+
+            Console.WriteLine("Матрица A:");
+            PrintMatrix(matrixA);
+
+            Console.WriteLine("\nМатрица B:");
+            PrintMatrix(matrixB);
+            
+            int[,] resultMatrix = MultiplyMatrices(matrixA, matrixB);
+
+            Console.WriteLine("\nРезультат умножения (матрица A * B):");
+            PrintMatrix(resultMatrix);
+
+            Console.ReadLine(); 
         }
-        static void CountLetters(char[] chars)
+        
+        static void PrintMatrix(int[,] matrix)
         {
-            int vowelsCount = 0;
-            int consonantsCount = 0;
-            string allVowels = "аеёиоуыэюяАЕЁИОУЫЭЮЯaeiouyAEIOUY";
-            foreach (char c in chars)
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+            
+            for (int i = 0; i < rows; i++)
             {
-                if (char.IsLetter(c))
+                for (int j = 0; j < cols; j++)
                 {
-                    if (allVowels.Contains(c))
+                    Console.Write($"{matrix[i, j],4} "); 
+                }
+                Console.WriteLine(); 
+            }
+        }
+        
+        static int[,] MultiplyMatrices(int[,] a, int[,] b)
+        {
+            int colsA = a.GetLength(1);
+            int rowsB = b.GetLength(0);
+
+            if (colsA != rowsB)
+            {
+                Console.WriteLine("Ошибка: количество столбцов первой матрицы не равно количеству строк второй!");
+                return null; 
+            }
+
+            int rowsA = a.GetLength(0);
+            int colsB = b.GetLength(1);
+            
+            int[,] result = new int[rowsA, colsB];
+            
+            for (int i = 0; i < rowsA; i++)
+            {
+                for (int j = 0; j < colsB; j++) 
+                {
+                    int sum = 0; 
+                    
+                    for (int k = 0; k < colsA; k++) 
                     {
-                        vowelsCount++;
+                        sum += a[i, k] * b[k, j];
                     }
-                    else
-                    {
-                        consonantsCount++;
-                    }
+                    
+                    result[i, j] = sum; 
                 }
             }
-            Console.WriteLine("Результат подсчета:");
-            Console.WriteLine($"Количество гласных букв: {vowelsCount}");
-            Console.WriteLine($"Количество согласных букв: {consonantsCount}");
+
+            return result; 
         }
     }
 }
