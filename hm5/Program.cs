@@ -2,58 +2,66 @@
 using System.Collections.Generic;
 using System.Linq;
 
-class Program
+namespace Homework6_3
 {
-    static void Main()
+    class Program
     {
-        Console.WriteLine("=== ДЗ 6.2: Умножение матриц (LinkedList) ===");
-        LinkedList<LinkedList<int>> matrixA = new LinkedList<LinkedList<int>>();
-        matrixA.AddLast(new LinkedList<int>(new[] { 1, 2, 3 }));
-        matrixA.AddLast(new LinkedList<int>(new[] { 4, 5, 6 }));
-
-        LinkedList<LinkedList<int>> matrixB = new LinkedList<LinkedList<int>>();
-        matrixB.AddLast(new LinkedList<int>(new[] { 7, 8 }));
-        matrixB.AddLast(new LinkedList<int>(new[] { 9, 10 }));
-        matrixB.AddLast(new LinkedList<int>(new[] { 11, 12 }));
-
-        var result = MultiplyMatrices(matrixA, matrixB);
-        PrintMatrix(result);
-    }
-
-    static LinkedList<LinkedList<int>> MultiplyMatrices(LinkedList<LinkedList<int>> a, LinkedList<LinkedList<int>> b)
-    {
-        int rowsA = a.Count;
-        int colsA = a.First.Value.Count;
-        int rowsB = b.Count;
-        int colsB = b.First.Value.Count;
-
-        if (colsA != rowsB) return null;
-
-        var result = new LinkedList<LinkedList<int>>();
-
-        for (int i = 0; i < rowsA; i++)
+        static void Main(string[] args)
         {
-            var row = new LinkedList<int>();
-            for (int j = 0; j < colsB; j++)
+            Console.WriteLine("=== ДЗ 6.3: Средняя температура за год (Dictionary) ===");
+            Console.WriteLine("Задача: в качестве ключей - названия месяцев, в качестве значений - массив температур по дням.\n");
+            Dictionary<string, double[]> temperature = new Dictionary<string, double[]>();
+            string[] months = { 
+                "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", 
+                "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь" 
+            };
+
+            Random rnd = new Random();
+           //1 
+            foreach (string month in months)
             {
-                int sum = 0;
-                for (int k = 0; k < colsA; k++)
+                double[] dailyTemps = new double[30];
+                for (int i = 0; i < 30; i++)
                 {
-                    sum += a.ElementAt(i).ElementAt(k) * b.ElementAt(k).ElementAt(j);
+                    dailyTemps[i] = Math.Round(rnd.NextDouble() * 50 - 20, 1);
                 }
-                row.AddLast(sum);
+                temperature.Add(month, dailyTemps);
             }
-            result.AddLast(row);
-        }
-        return result;
-    }
+            Console.WriteLine($"Пример данных для {months[0]} (первые 5 дней): " + 
+                              string.Join(", ", temperature[months[0]].Take(5)) + "...\n");
+            //2
+            Dictionary<string, double> averageTemps = new Dictionary<string, double>();
 
-    static void PrintMatrix(LinkedList<LinkedList<int>> matrix)
-    {
-        foreach (var row in matrix)
-        {
-            foreach (var item in row) Console.Write($"{item} ");
-            Console.WriteLine();
+            foreach (var pair in temperature)
+            {
+                double sum = 0;
+                foreach (double temp in pair.Value)
+                {
+                    sum += temp;
+                }
+                double average = Math.Round(sum / 30, 1);
+                averageTemps.Add(pair.Key, average);
+            }
+
+            // 3. 
+            Console.WriteLine("--- Средняя температура по месяцам (до сортировки) ---");
+            foreach (var pair in averageTemps)
+            {
+                Console.WriteLine($"{pair.Key}: {pair.Value} °C");
+            }
+
+            // 4. 
+            var sortedTemps = averageTemps.OrderBy(pair => pair.Value).ToList();
+
+            Console.WriteLine("\n--- Средняя температура (отсортировано по возрастанию) ---");
+            foreach (var pair in sortedTemps)
+            {
+                Console.WriteLine($"{pair.Key}: {pair.Value} °C");
+            }
+
+            Console.WriteLine("\nНажмите любую клавишу для выхода...");
+            Console.ReadKey();
         }
     }
 }
+
