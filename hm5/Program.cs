@@ -1,36 +1,59 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
+using System.Linq;
 
 class Program
 {
     static void Main()
     {
-        Console.WriteLine("=== ДЗ 6.1: Подсчет гласных и согласных (List<char>) ===");
-        Console.WriteLine("Введите имя файла:");
-        string fileName = Console.ReadLine();
+        Console.WriteLine("=== ДЗ 6.2: Умножение матриц (LinkedList) ===");
+        LinkedList<LinkedList<int>> matrixA = new LinkedList<LinkedList<int>>();
+        matrixA.AddLast(new LinkedList<int>(new[] { 1, 2, 3 }));
+        matrixA.AddLast(new LinkedList<int>(new[] { 4, 5, 6 }));
 
-        if (!File.Exists(fileName)) { Console.WriteLine("Файл не найден!"); return; }
-        
-        string content = File.ReadAllText(fileName);
-        List<char> charList = new List<char>(content);
+        LinkedList<LinkedList<int>> matrixB = new LinkedList<LinkedList<int>>();
+        matrixB.AddLast(new LinkedList<int>(new[] { 7, 8 }));
+        matrixB.AddLast(new LinkedList<int>(new[] { 9, 10 }));
+        matrixB.AddLast(new LinkedList<int>(new[] { 11, 12 }));
 
-        CountLetters(charList);
+        var result = MultiplyMatrices(matrixA, matrixB);
+        PrintMatrix(result);
     }
 
-    static void CountLetters(List<char> chars)
+    static LinkedList<LinkedList<int>> MultiplyMatrices(LinkedList<LinkedList<int>> a, LinkedList<LinkedList<int>> b)
     {
-        int vowels = 0, consonants = 0;
-        string allVowels = "аеёиоуыэюяАЕЁИОУЫЭЮЯaeiouyAEIOUY";
+        int rowsA = a.Count;
+        int colsA = a.First.Value.Count;
+        int rowsB = b.Count;
+        int colsB = b.First.Value.Count;
 
-        foreach (char c in chars)
+        if (colsA != rowsB) return null;
+
+        var result = new LinkedList<LinkedList<int>>();
+
+        for (int i = 0; i < rowsA; i++)
         {
-            if (char.IsLetter(c))
+            var row = new LinkedList<int>();
+            for (int j = 0; j < colsB; j++)
             {
-                if (allVowels.Contains(c)) vowels++;
-                else consonants++;
+                int sum = 0;
+                for (int k = 0; k < colsA; k++)
+                {
+                    sum += a.ElementAt(i).ElementAt(k) * b.ElementAt(k).ElementAt(j);
+                }
+                row.AddLast(sum);
             }
+            result.AddLast(row);
         }
-        Console.WriteLine($"Гласных: {vowels}, Согласных: {consonants}");
+        return result;
+    }
+
+    static void PrintMatrix(LinkedList<LinkedList<int>> matrix)
+    {
+        foreach (var row in matrix)
+        {
+            foreach (var item in row) Console.Write($"{item} ");
+            Console.WriteLine();
+        }
     }
 }
