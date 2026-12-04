@@ -1,74 +1,36 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.IO;
 
-namespace AverageTemperature
+class Program
 {
-    class Program
+    static void Main()
     {
-        static void Main(string[] args)
-        {
-            double[,] temperature = new double[12, 30];
-            GenerateTemperatures(temperature);
+        Console.WriteLine("=== ДЗ 6.1: Подсчет гласных и согласных (List<char>) ===");
+        Console.WriteLine("Введите имя файла:");
+        string fileName = Console.ReadLine();
 
-            Console.WriteLine("--- Сгенерированные температуры за год ---");
-            PrintMatrix(temperature);
-            double[] averageTemps = CalculateAverageTemperatures(temperature);
-
-            Console.WriteLine("\n--- Средняя температура по месяцам (до сортировки) ---");
-            PrintArray(averageTemps);
-            
-            Array.Sort(averageTemps);
-
-            Console.WriteLine("\n--- Средняя температура по месяцам (отсортировано по возрастанию) ---");
-            PrintArray(averageTemps);
-        }
+        if (!File.Exists(fileName)) { Console.WriteLine("Файл не найден!"); return; }
         
-        static void GenerateTemperatures(double[,] tempArray)
-        {
-            Random rnd = new Random();
-            for (int i = 0; i < 12; i++)
-            {
-                for (int j = 0; j < 30; j++)
-                {
-                    tempArray[i, j] = Math.Round(rnd.NextDouble() * 50 - 20, 1);
-                }
-            }
-        }
-        static double[] CalculateAverageTemperatures(double[,] tempArray)
-        {
-            double[] averages = new double[12]; 
+        string content = File.ReadAllText(fileName);
+        List<char> charList = new List<char>(content);
 
-            for (int i = 0; i < 12; i++) 
-            {
-                double sum = 0; 
+        CountLetters(charList);
+    }
 
-                for (int j = 0; j < 30; j++) 
-                {
-                    sum += tempArray[i, j];
-                }
-                averages[i] = Math.Round(sum / 30, 1);
-            }
+    static void CountLetters(List<char> chars)
+    {
+        int vowels = 0, consonants = 0;
+        string allVowels = "аеёиоуыэюяАЕЁИОУЫЭЮЯaeiouyAEIOUY";
 
-            return averages; 
-        }
-        
-        static void PrintMatrix(double[,] matrix)
+        foreach (char c in chars)
         {
-            for (int i = 0; i < matrix.GetLength(0); i++)
+            if (char.IsLetter(c))
             {
-                for (int j = 0; j < matrix.GetLength(1); j++)
-                {
-                    Console.Write($"{matrix[i, j], 6} "); 
-                }
-                Console.WriteLine();
+                if (allVowels.Contains(c)) vowels++;
+                else consonants++;
             }
         }
-        
-        static void PrintArray(double[] arr)
-        {
-            for (int i = 0; i < arr.Length; i++)
-            {
-                Console.WriteLine($"Месяц {i + 1}: {arr[i]} °C");
-            }
-        }
+        Console.WriteLine($"Гласных: {vowels}, Согласных: {consonants}");
     }
 }
